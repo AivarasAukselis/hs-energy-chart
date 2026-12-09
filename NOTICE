@@ -1,0 +1,64 @@
+Energy Price Chart
+Copyright 2026 Aivaras Aukselis
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product is an independent plugin for Kiosk Satellite. It is not
+affiliated with or endorsed by Kiosk Satellite, Home Assistant, Solcast or
+Solis.
+
+--------------------------------------------------------------------------------
+Third-party material
+--------------------------------------------------------------------------------
+
+Kiosk Satellite Plugins SDK and tooling
+https://github.com/jxlarrea/kiosk-satellite-plugins
+(commit 7cba873fcb942b5c8b6c6095280cab9e852d72b4)
+By Xavier Larrea (jxlarrea) and Kiosk Satellite contributors
+Licensed under the Apache License, Version 2.0
+
+  Copied unmodified:
+    sdk/src/me/jxl/kiosk/plugins/*.java   SDK interfaces. Compile-time only:
+                                          tools/build.py leaves them out of
+                                          the plugin package, and Kiosk
+                                          Satellite supplies them at runtime.
+    tools/build.py
+    tools/android_sdk.py
+    tools/plugin_manifest.py
+    tools/plugin_assets.py
+    tools/check-sdk.py
+    tools/community_plugins.py
+    tools/test_android_sdk.py
+    tools/test_plugin_manifest.py
+    tools/test_plugin_assets.py
+    .github/workflows/build.yml
+    LICENSE                               The Apache License 2.0 text.
+
+  Modified (each file says what changed):
+    tools/test.py
+    .github/workflows/test.yml            Derived from .github/workflows/build.yml.
+
+Kiosk Satellite
+https://github.com/jxlarrea/kiosk-satellite
+Copyright (c) 2026 Xavier Larrea
+Licensed under CC BY-NC-ND 4.0, with an additional permission for independent
+plugins (PLUGIN-EXCEPTION.md in that repository). This plugin talks to an
+unmodified Kiosk Satellite only through its published plugin SDK and contains
+no Kiosk Satellite application code. Kiosk Satellite itself remains under its
+own license.
+
+--------------------------------------------------------------------------------
+Credits
+--------------------------------------------------------------------------------
+
+- The card's default price colors and thresholds and the overall layout follow
+  the author's own apexcharts-card configuration. No ApexCharts or
+  apexcharts-card code is included.
+- Price data comes from Solar & Battery Payback
+  (https://github.com/AivarasAukselis/ha-solar-payback), by the same author.
+  The plugin only reads its sensors' attributes; no code is shared.
+- The smooth solar lines use the monotone cubic interpolation of F. N. Fritsch
+  and R. E. Carlson, "Monotone Piecewise Cubic Interpolation", SIAM Journal on
+  Numerical Analysis 17(2), 1980. The implementation is original.
+- Icons named in the card template (mdi:...) are Material Design Icons, drawn by
+  Kiosk Satellite; none are bundled with this plugin.

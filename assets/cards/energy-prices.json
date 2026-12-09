@@ -1,0 +1,415 @@
+{
+  "type": "box",
+  "padding": "=size.inset ?? 12",
+  "let": {
+    "buy": "=num(state(config.entity))",
+    "sell": "=num(state(config.sell_entity))",
+    "pv_unit": "=attr(config.pv_power, 'unit_of_measurement')",
+    "pv_raw": "=num(state(config.pv_power))",
+    "pv": "=pv_raw == null ? null : pv_raw / (pv_unit == 'W' ? 1000 : (pv_unit == 'MW' ? 0.001 : 1))",
+    "custom": "=len(config.thresholds ?? []) > 0",
+    "tv": "=custom ? map(config.thresholds, t => num(t.value)) : [-999, 0, 0.15, 0.2, 0.4, 0.6]",
+    "tc": "=custom ? map(config.thresholds, t => t.color) : ['#1b9fd5', '#1aa000', '#8ada61', '#f5ff57', '#ff7400', '#f24949']",
+    "ti": "=buy == null ? -1 : count(tv, v => buy >= v) - 1",
+    "buy_color": "=buy == null ? skin.muted : (ti < 0 ? tc[0] : ((ti >= len(tv) - 1 || config.blend == false || tv[ti] < 0) ? tc[ti] : mix(tc[ti], tc[ti + 1], (buy - tv[ti]) / (tv[ti + 1] - tv[ti]))))",
+    "sell_color": "=color(config.sell_color ?? '#b388ff')",
+    "solar_color": "=color(config.solar_color ?? '#ffd400')",
+    "heading": "=len(config.title ?? '') > 0 ? config.title : (config.span == 'today' ? 'Today' : (config.span == 'rolling' ? 'Next 24 hours' : 'Today & tomorrow'))"
+  },
+  "child": {
+    "type": "column",
+    "fill": true,
+    "align": "stretch",
+    "gap": 8,
+    "children": [
+      {
+        "type": "row",
+        "fill": true,
+        "gap": 18,
+        "align": "start",
+        "children": [
+          {
+            "type": "text",
+            "text": "=heading",
+            "size": "=size.name",
+            "weight": "medium",
+            "flex": 1
+          },
+          {
+            "type": "column",
+            "align": "end",
+            "gap": 1,
+            "visible": "=config.show_header != false && buy != null",
+            "tap": {
+              "action": "more-info",
+              "entity": "=config.entity"
+            },
+            "children": [
+              {
+                "type": "row",
+                "gap": 5,
+                "children": [
+                  {
+                    "type": "box",
+                    "width": 8,
+                    "height": 8,
+                    "radius": 4,
+                    "fill": "=buy_color"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Buy now",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gap": 3,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "='€' + fixed(buy, 2)",
+                    "size": "=size.name * 1.15",
+                    "weight": "semibold",
+                    "color": "skin.text"
+                  },
+                  {
+                    "type": "text",
+                    "text": "/kWh",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "align": "end",
+            "gap": 1,
+            "visible": "=config.show_header != false && sell != null && config.sell_style != 'off'",
+            "tap": {
+              "action": "more-info",
+              "entity": "=config.sell_entity"
+            },
+            "children": [
+              {
+                "type": "row",
+                "gap": 5,
+                "children": [
+                  {
+                    "type": "box",
+                    "width": 8,
+                    "height": 8,
+                    "radius": 4,
+                    "fill": "=sell < 0 ? '#f24949' : sell_color"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Sell now",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gap": 3,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=(sell < 0 ? '−€' : '€') + fixed(abs(sell), 2)",
+                    "size": "=size.name * 1.15",
+                    "weight": "semibold",
+                    "color": "=sell < 0 ? '#f24949' : skin.text"
+                  },
+                  {
+                    "type": "text",
+                    "text": "/kWh",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "align": "end",
+            "gap": 1,
+            "visible": "=config.show_header != false && pv != null && config.show_actual != false",
+            "tap": {
+              "action": "more-info",
+              "entity": "=config.pv_power"
+            },
+            "children": [
+              {
+                "type": "row",
+                "gap": 5,
+                "children": [
+                  {
+                    "type": "box",
+                    "width": 8,
+                    "height": 8,
+                    "radius": 4,
+                    "fill": "=solar_color"
+                  },
+                  {
+                    "type": "text",
+                    "text": "Solar now",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              },
+              {
+                "type": "row",
+                "gap": 3,
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "=fixed(pv, 1)",
+                    "size": "=size.name * 1.15",
+                    "weight": "semibold",
+                    "color": "skin.text"
+                  },
+                  {
+                    "type": "text",
+                    "text": "kW",
+                    "size": "=size.state",
+                    "color": "skin.muted"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "texture",
+        "renderer": "chart",
+        "touch": true,
+        "flex": 1,
+        "args": {
+          "buy": "=config.entity",
+          "sell": "=config.sell_entity",
+          "forecast_today": "=config.forecast_today",
+          "forecast_tomorrow": "=config.forecast_tomorrow",
+          "pv": "=config.pv_power",
+          "span": "=config.span",
+          "resolution": "=config.resolution",
+          "sell_style": "=config.sell_style",
+          "sell_color": "=sell_color",
+          "solar_color": "=solar_color",
+          "show_forecast": "=config.show_forecast",
+          "show_actual": "=config.show_actual",
+          "show_extremes": "=config.show_extremes",
+          "dim_past": "=config.dim_past",
+          "price_top": "=config.price_top",
+          "blend": "=config.blend",
+          "thresholds": "=config.thresholds",
+          "text": "=skin.text",
+          "muted": "=skin.muted",
+          "primary": "=skin.primary",
+          "border": "=skin.border",
+          "card": "=skin.card",
+          "dark": "=skin.dark"
+        }
+      },
+      {
+        "type": "row",
+        "gap": 16,
+        "visible": "=config.show_legend != false",
+        "children": [
+          {
+            "type": "row",
+            "gap": 6,
+            "children": [
+              {
+                "type": "vector",
+                "width": 14,
+                "height": 12,
+                "view_box": [
+                  14,
+                  12
+                ],
+                "ops": [
+                  {
+                    "type": "rect",
+                    "x": 0,
+                    "y": 7,
+                    "w": 3.5,
+                    "h": 5,
+                    "r": 1,
+                    "fill": "=tc[len(tc) > 2 ? 1 : 0]"
+                  },
+                  {
+                    "type": "rect",
+                    "x": 5,
+                    "y": 4,
+                    "w": 3.5,
+                    "h": 8,
+                    "r": 1,
+                    "fill": "=tc[floor(len(tc) / 2)]"
+                  },
+                  {
+                    "type": "rect",
+                    "x": 10,
+                    "y": 0,
+                    "w": 3.5,
+                    "h": 12,
+                    "r": 1,
+                    "fill": "=tc[len(tc) - 1]"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Buy price",
+                "size": "=size.state",
+                "color": "skin.muted"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 6,
+            "visible": "=config.sell_style != 'off'",
+            "children": [
+              {
+                "type": "vector",
+                "width": 16,
+                "height": 12,
+                "view_box": [
+                  16,
+                  12
+                ],
+                "ops": [
+                  {
+                    "type": "poly",
+                    "points": [
+                      0,
+                      9,
+                      8,
+                      9,
+                      8,
+                      3,
+                      16,
+                      3
+                    ],
+                    "stroke": "=sell_color",
+                    "width": 2,
+                    "visible": "=config.sell_style != 'marker'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": 2,
+                    "y": 0,
+                    "w": 12,
+                    "h": 12,
+                    "r": 1.5,
+                    "fill": "=alpha(tc[floor(len(tc) / 2)], 0.5)",
+                    "visible": "=config.sell_style == 'marker'"
+                  },
+                  {
+                    "type": "rect",
+                    "x": 2,
+                    "y": 4.8,
+                    "w": 12,
+                    "h": 2.4,
+                    "fill": "=sell_color",
+                    "visible": "=config.sell_style == 'marker'"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Sell price",
+                "size": "=size.state",
+                "color": "skin.muted"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 6,
+            "visible": "=config.show_forecast != false",
+            "children": [
+              {
+                "type": "vector",
+                "width": 16,
+                "height": 12,
+                "view_box": [
+                  16,
+                  12
+                ],
+                "ops": [
+                  {
+                    "type": "line",
+                    "x1": 0,
+                    "y1": 6,
+                    "x2": 5,
+                    "y2": 6,
+                    "stroke": "=alpha(skin.text, 0.75)",
+                    "width": 1.6
+                  },
+                  {
+                    "type": "line",
+                    "x1": 8,
+                    "y1": 6,
+                    "x2": 13,
+                    "y2": 6,
+                    "stroke": "=alpha(skin.text, 0.75)",
+                    "width": 1.6
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Forecast",
+                "size": "=size.state",
+                "color": "skin.muted"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "gap": 6,
+            "visible": "=config.show_actual != false",
+            "children": [
+              {
+                "type": "vector",
+                "width": 16,
+                "height": 12,
+                "view_box": [
+                  16,
+                  12
+                ],
+                "ops": [
+                  {
+                    "type": "line",
+                    "x1": 0,
+                    "y1": 6,
+                    "x2": 16,
+                    "y2": 6,
+                    "stroke": "=solar_color",
+                    "width": 2.6,
+                    "cap": "round"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Solar",
+                "size": "=size.state",
+                "color": "skin.muted"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
