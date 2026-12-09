@@ -31,11 +31,11 @@ Licensed under the Apache License, Version 2.0
     tools/test_android_sdk.py
     tools/test_plugin_manifest.py
     tools/test_plugin_assets.py
-    .github/workflows/build.yml
     LICENSE                               The Apache License 2.0 text.
 
   Modified (each file says what changed):
     tools/test.py
+    .github/workflows/build.yml           actions/checkout@v6, for SHA-256 repositories.
     .github/workflows/test.yml            Derived from .github/workflows/build.yml.
 
 Kiosk Satellite

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# From .github/workflows/build.yml in Kiosk Satellite Plugins (https://github.com/jxlarrea/kiosk-satellite-plugins),
+# Apache-2.0. Changed: actions/checkout@v6, which checks out SHA-256 repositories such as this one.
 name: Release
 on:
   release:
@@ -9,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Validate release
         env:
           GH_TOKEN: ${{ github.token }}
