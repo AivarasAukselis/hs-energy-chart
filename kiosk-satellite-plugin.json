@@ -5,7 +5,7 @@
   "name": "Energy Price Chart",
   "version": "0.1.0",
   "minAndroidSdk": 24,
-  "minAppVersion": "2026.12.10",
+  "minAppVersion": "2026.12.3",
   "entryClass": "energychart.EnergyChartPlugin",
   "description": "A native dashboard card for dynamic energy prices: buy price per hour as bars, sell (feed-in) price as a step line, solar forecast and actual solar production, for today and tomorrow. Reads Solar & Battery Payback price forecasts, Solcast forecasts and a PV power sensor from Home Assistant.",
   "author": "Aivaras Aukselis",
@@ -42,35 +42,45 @@
             "key": "entity",
             "type": "entity",
             "name": "Buy price forecast",
-            "domains": ["sensor"],
+            "domains": [
+              "sensor"
+            ],
             "default": "sensor.general_house_solar_battery_import_price_forecast"
           },
           {
             "key": "sell_entity",
             "type": "entity",
             "name": "Sell price forecast",
-            "domains": ["sensor"],
+            "domains": [
+              "sensor"
+            ],
             "default": "sensor.general_house_solar_battery_export_price_forecast"
           },
           {
             "key": "forecast_today",
             "type": "entity",
             "name": "Solar forecast today",
-            "domains": ["sensor"],
+            "domains": [
+              "sensor"
+            ],
             "default": "sensor.general_house_solcast_pv_forecast_forecast_today"
           },
           {
             "key": "forecast_tomorrow",
             "type": "entity",
             "name": "Solar forecast tomorrow",
-            "domains": ["sensor"],
+            "domains": [
+              "sensor"
+            ],
             "default": "sensor.general_house_solcast_pv_forecast_forecast_tomorrow"
           },
           {
             "key": "pv_power",
             "type": "entity",
             "name": "Solar power",
-            "domains": ["sensor"],
+            "domains": [
+              "sensor"
+            ],
             "default": "sensor.general_house_solis_s6_eh3p_total_pv_power"
           },
           {
@@ -79,10 +89,22 @@
             "name": "Time span",
             "default": "auto",
             "options": [
-              {"value": "auto", "label": "Today, and tomorrow once known"},
-              {"value": "today_tomorrow", "label": "Today and tomorrow"},
-              {"value": "today", "label": "Today"},
-              {"value": "rolling", "label": "Next 24 hours"}
+              {
+                "value": "auto",
+                "label": "Today, and tomorrow once known"
+              },
+              {
+                "value": "today_tomorrow",
+                "label": "Today and tomorrow"
+              },
+              {
+                "value": "today",
+                "label": "Today"
+              },
+              {
+                "value": "rolling",
+                "label": "Next 24 hours"
+              }
             ]
           },
           {
@@ -91,8 +113,14 @@
             "name": "Price bars",
             "default": "hour",
             "options": [
-              {"value": "hour", "label": "Hourly average"},
-              {"value": "native", "label": "Each published slot"}
+              {
+                "value": "hour",
+                "label": "Hourly average"
+              },
+              {
+                "value": "native",
+                "label": "Each published slot"
+              }
             ]
           },
           {
@@ -101,9 +129,18 @@
             "name": "Sell price",
             "default": "step",
             "options": [
-              {"value": "step", "label": "Step line"},
-              {"value": "marker", "label": "Marker in each bar"},
-              {"value": "off", "label": "Hidden"}
+              {
+                "value": "step",
+                "label": "Step line"
+              },
+              {
+                "value": "marker",
+                "label": "Marker in each bar"
+              },
+              {
+                "value": "off",
+                "label": "Hidden"
+              }
             ]
           },
           {
@@ -168,18 +205,6 @@
             "type": "switch",
             "name": "Blend colors between thresholds",
             "default": true
-          },
-          {
-            "key": "thresholds",
-            "type": "list",
-            "name": "Price colors",
-            "addTitle": "Add threshold",
-            "maxItems": 12,
-            "row": {"title": "value", "subtitle": "color"},
-            "fields": [
-              {"key": "value", "type": "number", "title": "From price (EUR/kWh)", "input": "field", "min": -5, "max": 5, "step": 0.01, "default": 0},
-              {"key": "color", "type": "color", "title": "Color", "default": "#1aa000"}
-            ]
           }
         ]
       }

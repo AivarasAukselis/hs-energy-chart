@@ -40,7 +40,7 @@ Two bars per hour halves their width and makes 48 hours unreadable on a tablet. 
 
 ## Requirements
 
-- Kiosk Satellite 2026.12.10 or newer, with a **native dashboard**
+- Kiosk Satellite 2026.12.3 or newer, with a **native dashboard**. From 2026.12.8 the plugin also stops fetching solar production while no card is on screen
 - Home Assistant with:
   - **Solar & Battery Payback**: `sensor.…_import_price_forecast` and `sensor.…_export_price_forecast`
   - **Solcast PV Forecast**: `sensor.…_forecast_today` and `sensor.…_forecast_tomorrow`
@@ -87,8 +87,7 @@ Edit a native dashboard, choose **Add card** and pick **Energy prices** under In
 | Show current values | On | The Buy now, Sell now and Solar now header |
 | Show legend | On | |
 | Price axis at least (cents) | 40 | The price axis always reaches this, so a cheap day doesn't look expensive. It grows when prices are higher |
-| Blend colors between thresholds | On | Bars fade between the threshold colors, as ApexCharts' `color_threshold` does. A band that starts below zero stays one color |
-| Price colors | Empty | Your own thresholds, lowest first. Empty uses: below 0 blue, 0 green, 0.15 light green, 0.20 yellow, 0.40 orange, 0.60 red (EUR/kWh) |
+| Blend colors between thresholds | On | Bars fade between the price colors, as ApexCharts' `color_threshold` does: below 0 blue, from 0 green, 0.15 light green, 0.20 yellow, 0.40 orange, 0.60 red (EUR/kWh). Negative prices stay plain blue |
 
 The card also has the usual **Actions**, **Visibility** and **Size** settings. Tapping a header value opens that entity.
 

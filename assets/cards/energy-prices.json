@@ -1,21 +1,6 @@
 {
   "type": "box",
   "padding": "=size.inset ?? 12",
-  "let": {
-    "buy": "=num(state(config.entity))",
-    "sell": "=num(state(config.sell_entity))",
-    "pv_unit": "=attr(config.pv_power, 'unit_of_measurement')",
-    "pv_raw": "=num(state(config.pv_power))",
-    "pv": "=pv_raw == null ? null : pv_raw / (pv_unit == 'W' ? 1000 : (pv_unit == 'MW' ? 0.001 : 1))",
-    "custom": "=len(config.thresholds ?? []) > 0",
-    "tv": "=custom ? map(config.thresholds, t => num(t.value)) : [-999, 0, 0.15, 0.2, 0.4, 0.6]",
-    "tc": "=custom ? map(config.thresholds, t => t.color) : ['#1b9fd5', '#1aa000', '#8ada61', '#f5ff57', '#ff7400', '#f24949']",
-    "ti": "=buy == null ? -1 : count(tv, v => buy >= v) - 1",
-    "buy_color": "=buy == null ? skin.muted : (ti < 0 ? tc[0] : ((ti >= len(tv) - 1 || config.blend == false || tv[ti] < 0) ? tc[ti] : mix(tc[ti], tc[ti + 1], (buy - tv[ti]) / (tv[ti + 1] - tv[ti]))))",
-    "sell_color": "=color(config.sell_color ?? '#b388ff')",
-    "solar_color": "=color(config.solar_color ?? '#ffd400')",
-    "heading": "=len(config.title ?? '') > 0 ? config.title : (config.span == 'today' ? 'Today' : (config.span == 'rolling' ? 'Next 24 hours' : 'Today & tomorrow'))"
-  },
   "child": {
     "type": "column",
     "fill": true,
@@ -30,7 +15,7 @@
         "children": [
           {
             "type": "text",
-            "text": "=heading",
+            "text": "=len(config.title ?? '') > 0 ? config.title : (config.span == 'today' ? 'Today' : (config.span == 'rolling' ? 'Next 24 hours' : 'Today & tomorrow'))",
             "size": "=size.name",
             "weight": "medium",
             "flex": 1
@@ -39,7 +24,7 @@
             "type": "column",
             "align": "end",
             "gap": 1,
-            "visible": "=config.show_header != false && buy != null",
+            "visible": "=config.show_header != false && num(state(config.entity)) != null",
             "tap": {
               "action": "more-info",
               "entity": "=config.entity"
@@ -54,7 +39,7 @@
                     "width": 8,
                     "height": 8,
                     "radius": 4,
-                    "fill": "=buy_color"
+                    "fill": "=(num(state(config.entity)) == null ? skin.muted : (num(state(config.entity)) < 0 ? '#1b9fd5' : (num(state(config.entity)) < 0.15 ? (config.blend == false ? '#1aa000' : mix('#1aa000', '#8ada61', (num(state(config.entity)) - 0) / 0.15)) : (num(state(config.entity)) < 0.2 ? (config.blend == false ? '#8ada61' : mix('#8ada61', '#f5ff57', (num(state(config.entity)) - 0.15) / 0.05)) : (num(state(config.entity)) < 0.4 ? (config.blend == false ? '#f5ff57' : mix('#f5ff57', '#ff7400', (num(state(config.entity)) - 0.2) / 0.2)) : (num(state(config.entity)) < 0.6 ? (config.blend == false ? '#ff7400' : mix('#ff7400', '#f24949', (num(state(config.entity)) - 0.4) / 0.2)) : '#f24949'))))))"
                   },
                   {
                     "type": "text",
@@ -70,7 +55,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "='€' + fixed(buy, 2)",
+                    "text": "='€' + fixed(num(state(config.entity)), 2)",
                     "size": "=size.name * 1.15",
                     "weight": "semibold",
                     "color": "skin.text"
@@ -89,7 +74,7 @@
             "type": "column",
             "align": "end",
             "gap": 1,
-            "visible": "=config.show_header != false && sell != null && config.sell_style != 'off'",
+            "visible": "=config.show_header != false && num(state(config.sell_entity)) != null && config.sell_style != 'off'",
             "tap": {
               "action": "more-info",
               "entity": "=config.sell_entity"
@@ -104,7 +89,7 @@
                     "width": 8,
                     "height": 8,
                     "radius": 4,
-                    "fill": "=sell < 0 ? '#f24949' : sell_color"
+                    "fill": "=num(state(config.sell_entity)) < 0 ? '#f24949' : color(config.sell_color ?? '#b388ff')"
                   },
                   {
                     "type": "text",
@@ -120,10 +105,10 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "=(sell < 0 ? '−€' : '€') + fixed(abs(sell), 2)",
+                    "text": "=(num(state(config.sell_entity)) < 0 ? '−€' : '€') + fixed(abs(num(state(config.sell_entity))), 2)",
                     "size": "=size.name * 1.15",
                     "weight": "semibold",
-                    "color": "=sell < 0 ? '#f24949' : skin.text"
+                    "color": "=num(state(config.sell_entity)) < 0 ? '#f24949' : skin.text"
                   },
                   {
                     "type": "text",
@@ -139,7 +124,7 @@
             "type": "column",
             "align": "end",
             "gap": 1,
-            "visible": "=config.show_header != false && pv != null && config.show_actual != false",
+            "visible": "=config.show_header != false && num(state(config.pv_power)) != null && config.show_actual != false",
             "tap": {
               "action": "more-info",
               "entity": "=config.pv_power"
@@ -154,7 +139,7 @@
                     "width": 8,
                     "height": 8,
                     "radius": 4,
-                    "fill": "=solar_color"
+                    "fill": "=color(config.solar_color ?? '#ffd400')"
                   },
                   {
                     "type": "text",
@@ -170,7 +155,7 @@
                 "children": [
                   {
                     "type": "text",
-                    "text": "=fixed(pv, 1)",
+                    "text": "=fixed((num(state(config.pv_power)) / (attr(config.pv_power, 'unit_of_measurement') == 'W' ? 1000 : (attr(config.pv_power, 'unit_of_measurement') == 'MW' ? 0.001 : 1))), 1)",
                     "size": "=size.name * 1.15",
                     "weight": "semibold",
                     "color": "skin.text"
@@ -201,15 +186,14 @@
           "span": "=config.span",
           "resolution": "=config.resolution",
           "sell_style": "=config.sell_style",
-          "sell_color": "=sell_color",
-          "solar_color": "=solar_color",
+          "sell_color": "=color(config.sell_color ?? '#b388ff')",
+          "solar_color": "=color(config.solar_color ?? '#ffd400')",
           "show_forecast": "=config.show_forecast",
           "show_actual": "=config.show_actual",
           "show_extremes": "=config.show_extremes",
           "dim_past": "=config.dim_past",
           "price_top": "=config.price_top",
           "blend": "=config.blend",
-          "thresholds": "=config.thresholds",
           "text": "=skin.text",
           "muted": "=skin.muted",
           "primary": "=skin.primary",
@@ -243,7 +227,7 @@
                     "w": 3.5,
                     "h": 5,
                     "r": 1,
-                    "fill": "=tc[len(tc) > 2 ? 1 : 0]"
+                    "fill": "#1aa000"
                   },
                   {
                     "type": "rect",
@@ -252,7 +236,7 @@
                     "w": 3.5,
                     "h": 8,
                     "r": 1,
-                    "fill": "=tc[floor(len(tc) / 2)]"
+                    "fill": "#f5ff57"
                   },
                   {
                     "type": "rect",
@@ -261,7 +245,7 @@
                     "w": 3.5,
                     "h": 12,
                     "r": 1,
-                    "fill": "=tc[len(tc) - 1]"
+                    "fill": "#ff7400"
                   }
                 ]
               },
@@ -276,7 +260,6 @@
           {
             "type": "row",
             "gap": 6,
-            "visible": "=config.sell_style != 'off'",
             "children": [
               {
                 "type": "vector",
@@ -299,7 +282,7 @@
                       16,
                       3
                     ],
-                    "stroke": "=sell_color",
+                    "stroke": "=color(config.sell_color ?? '#b388ff')",
                     "width": 2,
                     "visible": "=config.sell_style != 'marker'"
                   },
@@ -310,7 +293,7 @@
                     "w": 12,
                     "h": 12,
                     "r": 1.5,
-                    "fill": "=alpha(tc[floor(len(tc) / 2)], 0.5)",
+                    "fill": "=alpha('#f5ff57', 0.5)",
                     "visible": "=config.sell_style == 'marker'"
                   },
                   {
@@ -319,7 +302,7 @@
                     "y": 4.8,
                     "w": 12,
                     "h": 2.4,
-                    "fill": "=sell_color",
+                    "fill": "=color(config.sell_color ?? '#b388ff')",
                     "visible": "=config.sell_style == 'marker'"
                   }
                 ]
@@ -330,12 +313,12 @@
                 "size": "=size.state",
                 "color": "skin.muted"
               }
-            ]
+            ],
+            "visible": "=config.sell_style != 'off'"
           },
           {
             "type": "row",
             "gap": 6,
-            "visible": "=config.show_forecast != false",
             "children": [
               {
                 "type": "vector",
@@ -372,12 +355,12 @@
                 "size": "=size.state",
                 "color": "skin.muted"
               }
-            ]
+            ],
+            "visible": "=config.show_forecast != false"
           },
           {
             "type": "row",
             "gap": 6,
-            "visible": "=config.show_actual != false",
             "children": [
               {
                 "type": "vector",
@@ -394,7 +377,7 @@
                     "y1": 6,
                     "x2": 16,
                     "y2": 6,
-                    "stroke": "=solar_color",
+                    "stroke": "=color(config.solar_color ?? '#ffd400')",
                     "width": 2.6,
                     "cap": "round"
                   }
@@ -406,7 +389,8 @@
                 "size": "=size.state",
                 "color": "skin.muted"
               }
-            ]
+            ],
+            "visible": "=config.show_actual != false"
           }
         ]
       }
