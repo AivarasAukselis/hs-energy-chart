@@ -58,7 +58,7 @@ The button opens the plugin's review in your Kiosk Satellite. Nothing installs u
 2. Choose **Add plugin**, paste `https://github.com/AivarasAukselis/hs-energy-chart` and choose **Preview**.
 3. Review the plugin, choose **Trust and install**, then turn it on.
 
-Kiosk Satellite installs the latest stable [release](https://github.com/AivarasAukselis/hs-energy-chart/releases). Publishing a release runs the **Release** workflow, which builds the package and attaches it.
+Kiosk Satellite installs the latest stable [release](https://github.com/AivarasAukselis/hs-energy-chart/releases). A new version in `kiosk-satellite-plugin.json`, pushed to `main` with its section in [CHANGELOG.md](CHANGELOG.md), is published by the **Publish release** workflow; see [Releases](#releases).
 
 ### From a ZIP, for testing
 
@@ -132,6 +132,14 @@ python3 tools/build.py     # builds dist/energy-price-chart-<version>.zip (needs
 | `src/energychart/ChartModel.java` | Window, hourly buckets, axes, extremes |
 | `src/energychart/ChartPainter.java` | Draws the chart on an Android `Canvas` |
 | `src/energychart/ChartRenderer.java` | The texture card renderer: frames, touch, the minute tick |
+
+## Releases
+
+1. Set the new `version` in `kiosk-satellite-plugin.json`, such as `1.2.0`.
+2. Add `## v1.2.0 - date` to `CHANGELOG.md` with what changed. It becomes the release notes Kiosk Satellite shows before an update.
+3. Push to `main`. **Publish release** runs the tests, builds the package, tags the commit `v1.2.0` and publishes the release with the manifest, ZIP and checksum. A push that keeps the version publishes nothing.
+
+A release published by hand still works: **Release** (`build.yml`) builds and attaches the package to it.
 
 ## Author
 
